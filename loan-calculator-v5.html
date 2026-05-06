@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องคำนวณดอกเบี้ยเงินกู้ บ้าน-รถ | เปรียบเทียบดอกเบี้ยธนาคาร</title>
+<meta name="description" content="เครื่องคำนวณดอกเบี้ยเงินกู้บ้านและรถยนต์ออนไลน์ฟรี เปรียบเทียบดอกเบี้ย 2 ธนาคาร คำนวณเงินดาวน์ ค่างวดต่อเดือน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8E7;
+    --ink: #1A1A2E;
+    --ink-soft: #4A4A6A;
+    --accent-pink: #FF5DA2;
+    --accent-yellow: #FFD23F;
+    --accent-mint: #06D6A0;
+    --accent-purple: #7B2CBF;
+    --accent-blue: #4361EE;
+    --warn: #FF8C42;
+    --card: #FFFFFF;
+    --shadow: 6px 6px 0 #1A1A2E;
+    --shadow-sm: 3px 3px 0 #1A1A2E;
+    --shadow-xs: 2px 2px 0 #1A1A2E;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255, 93, 162, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(67, 97, 238, 0.08) 0%, transparent 40%);
+    overflow-x: hidden;
+  }
+
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.3;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .blob-1 { width: 300px; height: 300px; background: var(--accent-pink); top: -100px; left: -100px; }
+  .blob-2 { width: 400px; height: 400px; background: var(--accent-yellow); bottom: -150px; right: -150px; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header { text-align: center; margin-bottom: 28px; }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent-yellow);
+    border: 2px solid var(--ink);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-2deg);
+  }
+
+  h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(28px, 5.5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  h1 .highlight {
+    background: var(--accent-pink);
+    color: white;
+    padding: 0 12px;
+    display: inline-block;
+    transform: rotate(-1deg);
+    border-radius: 8px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .type-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 480px;
+    margin: 24px auto 24px;
+  }
+
+  .type-btn {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 16px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .type-btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+  .type-btn.active.house { background: var(--accent-mint); }
+  .type-btn.active.car { background: var(--accent-blue); color: white; }
+
+  /* SHARED CARD */
+  .shared-card {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border-top: 8px solid var(--accent-purple);
+  }
+
+  .shared-card-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .shared-card-subtitle {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+  }
+
+  .shared-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 700px) {
+    .shared-form { grid-template-columns: 1fr; }
+  }
+
+  .form-group { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .input-wrapper { position: relative; }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 12px 50px 12px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  input[type="text"] { padding-right: 14px; }
+
+  input[type="number"]:focus, input[type="text"]:focus {
+    outline: none;
+    background: white;
+    box-shadow: var(--shadow-xs);
+    transform: translate(-1px, -1px);
+  }
+
+  /* Pulse animation when value changes from chip click */
+  input.pulse {
+    animation: pulseGreen 0.5s ease;
+  }
+  @keyframes pulseGreen {
+    0% { background: var(--bg); }
+    40% { background: var(--accent-mint); transform: translate(-1px, -1px); box-shadow: var(--shadow-xs); }
+    100% { background: var(--bg); }
+  }
+
+  .unit {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .down-summary {
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .down-summary .down-text { color: var(--ink-soft); }
+  .down-summary .loan-text {
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    color: var(--accent-purple);
+  }
+
+  .presets {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .preset {
+    padding: 5px 10px;
+    background: white;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .preset:hover {
+    background: var(--accent-yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* Action bar */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .action-btn {
+    background: white;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .action-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .action-btn.primary { background: var(--accent-yellow); }
+  .action-btn.compare-toggle.active { background: var(--accent-pink); color: white; }
+
+  /* Disclaimer banner */
+  .disclaimer {
+    background: var(--warn);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .disclaimer strong { font-weight: 700; }
+
+  .banks-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .banks-grid.compare-mode { grid-template-columns: 1fr 1fr; }
+
+  @media (max-width: 900px) {
+    .banks-grid.compare-mode { grid-template-columns: 1fr; }
+  }
+
+  .bank-card {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .bank-card.bank-a { border-top: 8px solid var(--accent-pink); }
+  .bank-card.bank-b { border-top: 8px solid var(--accent-blue); }
+
+  .bank-header-row {
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 12px;
+  }
+
+  .bank-name-group label, .rate-group label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .bank-name-input {
+    font-family: 'Sora', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    transition: all 0.15s;
+  }
+
+  .bank-name-input:focus {
+    outline: none;
+    background: white;
+    box-shadow: var(--shadow-xs);
+    transform: translate(-1px, -1px);
+  }
+
+  .bank-card.bank-a .rate-group input {
+    border-color: var(--accent-pink);
+    border-width: 3px;
+  }
+
+  .bank-card.bank-b .rate-group input {
+    border-color: var(--accent-blue);
+    border-width: 3px;
+  }
+
+  /* Bank chips */
+  .bank-chips-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 4px;
+    margin-top: 4px;
+  }
+
+  .bank-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .bank-chip {
+    padding: 5px 11px;
+    background: white;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .bank-chip:hover {
+    background: var(--accent-yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .bank-chip.active {
+    background: var(--accent-mint);
+    border-width: 2px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .bank-chip .rate-tag {
+    background: rgba(0,0,0,0.1);
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .update-note {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* Result */
+  .result-main {
+    background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+    color: white;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bank-card.bank-b .result-main {
+    background: linear-gradient(135deg, var(--accent-blue), #2541B2);
+  }
+
+  .result-main::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 200px; height: 200px;
+    background: var(--accent-yellow);
+    border-radius: 50%;
+    opacity: 0.2;
+  }
+
+  .result-main .label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.9;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .result-main .value {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .result-main .unit-text {
+    font-size: 12px;
+    opacity: 0.85;
+    position: relative;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .result-item {
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .result-item.mint { background: var(--accent-mint); }
+  .result-item.yellow { background: var(--accent-yellow); }
+
+  .result-item .label {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    opacity: 0.85;
+  }
+
+  .result-item .value {
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* Winner banner */
+  .winner-banner {
+    background: var(--accent-mint);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+
+  .winner-banner.show { display: block; animation: fadeUp 0.4s ease-out; }
+
+  .winner-banner .title {
+    font-family: 'Sora', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .winner-banner .detail {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .winner-banner .savings {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 2px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+
+  .toggle-table {
+    width: 100%;
+    background: var(--ink);
+    color: var(--bg);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 11px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .toggle-table:hover {
+    background: var(--accent-purple);
+    border-color: var(--accent-purple);
+  }
+
+  .schedule {
+    margin-top: 16px;
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: none;
+  }
+
+  .schedule.show { display: block; }
+
+  .schedule-header {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 14px 18px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .schedule-scroll {
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead {
+    position: sticky;
+    top: 0;
+    background: var(--accent-yellow);
+    z-index: 1;
+  }
+
+  th, td {
+    padding: 9px 14px;
+    text-align: right;
+    border-bottom: 1px solid #E8E8F0;
+  }
+
+  th:first-child, td:first-child { text-align: center; }
+
+  th {
+    font-weight: 700;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  tbody tr:hover { background: var(--bg); }
+  tbody tr:nth-child(12n) {
+    background: rgba(255, 93, 162, 0.08);
+    font-weight: 600;
+  }
+
+  /* Saved */
+  .saved-panel {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 24px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+
+  .saved-panel.show { display: block; }
+
+  .saved-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .saved-panel h3 {
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .saved-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .saved-item {
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .saved-item .name {
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .saved-item .info {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .saved-item .info strong {
+    color: var(--accent-purple);
+    font-weight: 700;
+  }
+
+  .saved-item .actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .saved-item .actions button {
+    flex: 1;
+    background: white;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .saved-item .actions .load-btn:hover { background: var(--accent-mint); }
+  .saved-item .actions .delete-btn:hover { background: #FF4444; color: white; }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 14px 24px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: var(--shadow);
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    border: 3px solid var(--ink);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--accent-mint); color: var(--ink); }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 46, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-overlay.show { display: flex; animation: fadeIn 0.2s ease-out; }
+
+  .modal {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: var(--shadow);
+  }
+
+  .modal h3 {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .modal input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    margin-bottom: 16px;
+    background: var(--bg);
+  }
+
+  .modal input:focus { outline: none; background: white; }
+  .modal-actions { display: flex; gap: 10px; }
+
+  .modal-actions button {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .modal-actions .cancel { background: white; }
+  .modal-actions .confirm { background: var(--accent-mint); }
+  .modal-actions button:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--ink); }
+
+  .note {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .animate { animation: fadeUp 0.4s ease-out; }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="container">
+  <header>
+    <span class="badge">✨ ฟรี กดธนาคารปุ๊บ ดอกเบี้ยเปลี่ยนปั๊บ</span>
+    <h1>คำนวณ<span class="highlight">ดอกเบี้ย</span> +<br>เทียบดอกเบี้ยธนาคาร</h1>
+    <p class="subtitle">กดเลือกธนาคาร → ดอกเบี้ยอ้างอิงจะเปลี่ยนทันที พร้อมปรับเองได้ตามที่ธนาคารเสนอจริง</p>
+  </header>
+
+  <div class="type-selector">
+    <button class="type-btn house active" data-type="house">
+      <span>🏠</span> เงินกู้บ้าน
+    </button>
+    <button class="type-btn car" data-type="car">
+      <span>🚗</span> เงินกู้รถ
+    </button>
+  </div>
+
+  <!-- SHARED CARD -->
+  <div class="shared-card">
+    <h2 class="shared-card-title">📋 ข้อมูลการกู้ของคุณ</h2>
+    <p class="shared-card-subtitle">ใส่ข้อมูลของบ้าน/รถที่จะซื้อ — ข้อมูลนี้จะใช้กับทุกธนาคารที่เปรียบเทียบ</p>
+
+    <div class="shared-form">
+      <div class="form-group">
+        <label>💰 ราคาบ้าน/รถ</label>
+        <div class="input-wrapper">
+          <input type="number" id="price" value="3000000" min="0" step="10000">
+          <span class="unit">บาท</span>
+        </div>
+        <div class="presets" id="price-presets"></div>
+      </div>
+
+      <div class="form-group">
+        <label>💵 เงินดาวน์</label>
+        <div class="input-wrapper">
+          <input type="number" id="down-pct" value="20" min="0" max="100" step="1">
+          <span class="unit">%</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>📅 ระยะเวลาผ่อน</label>
+        <div class="input-wrapper">
+          <input type="number" id="years" value="30" min="1" max="40" step="1">
+          <span class="unit">ปี</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="down-summary">
+      <span class="down-text">เงินดาวน์: <span id="down-amount">600,000</span> บาท</span>
+      <span class="loan-text">→ ยอดที่กู้: <span id="loan-amount">2,400,000</span> บาท</span>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button class="action-btn compare-toggle" id="compare-toggle">
+      ⚖️ เปรียบเทียบกับอีกธนาคาร
+    </button>
+    <button class="action-btn primary" id="save-btn">
+      💾 บันทึกผลการคำนวณ
+    </button>
+    <button class="action-btn" id="view-saved-btn">
+      📂 ดูที่บันทึกไว้ (<span id="saved-count">0</span>)
+    </button>
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    ⚠️ <strong>ดอกเบี้ยที่แสดงเป็นค่าอ้างอิงประมาณการ</strong> (อัพเดทล่าสุด: <span id="last-update">เมษายน 2026</span>) อาจไม่ตรงกับอัตราจริงในขณะนี้ของธนาคาร โปรดตรวจสอบกับธนาคารก่อนตัดสินใจ และคุณสามารถพิมพ์แก้ไขเป็นดอกเบี้ยจริงที่ได้รับการเสนอได้
+  </div>
+
+  <div class="winner-banner" id="winner-banner"></div>
+
+  <div class="banks-grid" id="banks-grid">
+
+    <!-- BANK A -->
+    <div class="bank-card bank-a" data-bank="a">
+      <div class="bank-header-row">
+        <div class="bank-name-group">
+          <label>🏦 ชื่อธนาคาร</label>
+          <input type="text" class="bank-name-input" data-bank="a" value="" placeholder="พิมพ์เอง หรือกดเลือกด้านล่าง" maxlength="40">
+        </div>
+        <div class="rate-group">
+          <label>📊 ดอกเบี้ย/ปี</label>
+          <div class="input-wrapper">
+            <input type="number" class="rate-input" data-bank="a" value="6.5" min="0" max="30" step="0.05">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bank-chips-label">👇 กดเลือกธนาคาร (ดอกเบี้ยจะเปลี่ยนตามอัตโนมัติ)</div>
+      <div class="bank-chips" data-bank="a"></div>
+      <div class="update-note" data-bank="a"></div>
+
+      <div style="margin-top: 18px;">
+        <div class="result-main">
+          <div class="label">ค่างวดต่อเดือน</div>
+          <div class="value monthly" data-bank="a">0</div>
+          <div class="unit-text">บาท / เดือน</div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-item mint">
+            <div class="label">ดอกเบี้ยรวม</div>
+            <div class="value total-interest" data-bank="a">0</div>
+          </div>
+          <div class="result-item yellow">
+            <div class="label">ยอดรวมจ่ายทั้งหมด</div>
+            <div class="value total-payment" data-bank="a">0</div>
+          </div>
+        </div>
+
+        <button class="toggle-table" data-bank="a">📊 ดูตารางผ่อนชำระ</button>
+      </div>
+
+      <div class="schedule" data-bank="a">
+        <div class="schedule-header">📋 ตารางผ่อนชำระรายเดือน</div>
+        <div class="schedule-scroll">
+          <table>
+            <thead>
+              <tr><th>งวด</th><th>ค่างวด</th><th>เงินต้น</th><th>ดอกเบี้ย</th><th>คงเหลือ</th></tr>
+            </thead>
+            <tbody class="schedule-body" data-bank="a"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANK B -->
+    <div class="bank-card bank-b" data-bank="b" style="display: none;">
+      <div class="bank-header-row">
+        <div class="bank-name-group">
+          <label>🏦 ชื่อธนาคาร</label>
+          <input type="text" class="bank-name-input" data-bank="b" value="" placeholder="พิมพ์เอง หรือกดเลือกด้านล่าง" maxlength="40">
+        </div>
+        <div class="rate-group">
+          <label>📊 ดอกเบี้ย/ปี</label>
+          <div class="input-wrapper">
+            <input type="number" class="rate-input" data-bank="b" value="5.9" min="0" max="30" step="0.05">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bank-chips-label">👇 กดเลือกธนาคาร (ดอกเบี้ยจะเปลี่ยนตามอัตโนมัติ)</div>
+      <div class="bank-chips" data-bank="b"></div>
+      <div class="update-note" data-bank="b"></div>
+
+      <div style="margin-top: 18px;">
+        <div class="result-main">
+          <div class="label">ค่างวดต่อเดือน</div>
+          <div class="value monthly" data-bank="b">0</div>
+          <div class="unit-text">บาท / เดือน</div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-item mint">
+            <div class="label">ดอกเบี้ยรวม</div>
+            <div class="value total-interest" data-bank="b">0</div>
+          </div>
+          <div class="result-item yellow">
+            <div class="label">ยอดรวมจ่ายทั้งหมด</div>
+            <div class="value total-payment" data-bank="b">0</div>
+          </div>
+        </div>
+
+        <button class="toggle-table" data-bank="b">📊 ดูตารางผ่อนชำระ</button>
+      </div>
+
+      <div class="schedule" data-bank="b">
+        <div class="schedule-header">📋 ตารางผ่อนชำระรายเดือน</div>
+        <div class="schedule-scroll">
+          <table>
+            <thead>
+              <tr><th>งวด</th><th>ค่างวด</th><th>เงินต้น</th><th>ดอกเบี้ย</th><th>คงเหลือ</th></tr>
+            </thead>
+            <tbody class="schedule-body" data-bank="b"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="saved-panel" id="saved-panel">
+    <div class="saved-panel-header">
+      <h3>📂 ผลการคำนวณที่บันทึกไว้</h3>
+      <button class="action-btn" id="close-saved">✕ ปิด</button>
+    </div>
+    <div id="saved-list-container"></div>
+  </div>
+
+  <p class="note">
+    💡 การคำนวณนี้ใช้สูตรดอกเบี้ยลดต้นลดดอก (Effective Rate) ซึ่งเป็นวิธีคำนวณมาตรฐานของธนาคาร<br>
+    ผลลัพธ์อาจแตกต่างจากของจริงเล็กน้อย ขึ้นอยู่กับเงื่อนไขของแต่ละสถาบันการเงิน
+  </p>
+</div>
+
+<div class="modal-overlay" id="save-modal">
+  <div class="modal">
+    <h3>💾 บันทึกผลการคำนวณ</h3>
+    <p style="margin-bottom: 14px; color: var(--ink-soft); font-size: 14px;">ตั้งชื่อผลการคำนวณนี้ เพื่อกลับมาดูได้ภายหลัง</p>
+    <input type="text" id="save-name-input" placeholder="เช่น บ้านโครงการ A, รถยนต์ Toyota..." maxlength="60">
+    <div class="modal-actions">
+      <button class="cancel" id="cancel-save">ยกเลิก</button>
+      <button class="confirm" id="confirm-save">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ============= BANK RATE DATABASE (อัพเดทได้ง่าย) =============
+  // 💡 เจ้าของเว็บ: ปรับตัวเลขในนี้เมื่อต้องการอัพเดทดอกเบี้ย
+  // ตัวเลขเป็นค่าเฉลี่ยอ้างอิง MRR/MLR ตลาด ปี 2026 — โปรดตรวจสอบกับธนาคารจริง
+  const bankRates = {
+    house: [
+      { name: 'กสิกรไทย', rate: 6.50 },
+      { name: 'SCB', rate: 6.40 },
+      { name: 'กรุงเทพ', rate: 6.60 },
+      { name: 'กรุงไทย', rate: 6.30 },
+      { name: 'TTB', rate: 6.45 },
+      { name: 'ธนชาต', rate: 6.55 },
+      { name: 'ออมสิน', rate: 5.95 },
+      { name: 'อาคารสงเคราะห์', rate: 5.85 }
+    ],
+    car: [
+      { name: 'กรุงศรี ออโต้', rate: 3.25 },
+      { name: 'ทิสโก้', rate: 3.15 },
+      { name: 'ธนชาต', rate: 3.45 },
+      { name: 'KKP', rate: 3.35 },
+      { name: 'TTB Drive', rate: 3.50 },
+      { name: 'ลีสซิ่ง กสิกร', rate: 3.40 }
+    ]
+  };
+
+  const config = {
+    house: {
+      pricePresets: [
+        { label: '1.5 ล้าน', value: 1500000 },
+        { label: '3 ล้าน', value: 3000000 },
+        { label: '5 ล้าน', value: 5000000 },
+        { label: '10 ล้าน', value: 10000000 }
+      ],
+      defaultPrice: 3000000,
+      defaultDown: 20,
+      defaultYears: 30,
+      maxYears: 40,
+      defaultBankA: 0,  // index of bankRates.house
+      defaultBankB: 6   // ออมสิน
+    },
+    car: {
+      pricePresets: [
+        { label: '500,000', value: 500000 },
+        { label: '8 แสน', value: 800000 },
+        { label: '1.2 ล้าน', value: 1200000 },
+        { label: '2 ล้าน', value: 2000000 }
+      ],
+      defaultPrice: 800000,
+      defaultDown: 25,
+      defaultYears: 5,
+      maxYears: 10,
+      defaultBankA: 0,
+      defaultBankB: 1
+    }
+  };
+
+  let currentType = 'house';
+  let compareMode = false;
+  let savedScenarios = [];
+  let selectedBanks = { a: null, b: null };  // tracks which chip is "active"
+
+  function formatNumber(n) {
+    return Math.round(n).toLocaleString('th-TH');
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function pulseInput(input) {
+    input.classList.remove('pulse');
+    void input.offsetWidth;
+    input.classList.add('pulse');
+  }
+
+  // ============= CALCULATION =============
+  function getSharedInputs() {
+    const price = parseFloat(document.getElementById('price').value) || 0;
+    const downPct = parseFloat(document.getElementById('down-pct').value) || 0;
+    const years = parseFloat(document.getElementById('years').value) || 1;
+    const downAmount = price * downPct / 100;
+    const loanAmount = price - downAmount;
+    return { price, downPct, years, downAmount, loanAmount };
+  }
+
+  function calculateBank(bank, shared) {
+    const rate = parseFloat(document.querySelector(`.rate-input[data-bank="${bank}"]`).value) || 0;
+    const r = rate / 100 / 12;
+    const n = shared.years * 12;
+    const P = shared.loanAmount;
+
+    let monthly;
+    if (P === 0) monthly = 0;
+    else if (r === 0) monthly = P / n;
+    else monthly = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+
+    const totalPayment = monthly * n;
+    const totalInterest = totalPayment - P;
+    const totalCost = totalPayment + shared.downAmount;
+
+    document.querySelector(`.monthly[data-bank="${bank}"]`).textContent = formatNumber(monthly);
+    document.querySelector(`.total-interest[data-bank="${bank}"]`).textContent = formatNumber(totalInterest);
+    document.querySelector(`.total-payment[data-bank="${bank}"]`).textContent = formatNumber(totalCost);
+
+    let balance = P;
+    const rows = [];
+    for (let i = 1; i <= n; i++) {
+      const interest = balance * r;
+      const principal = monthly - interest;
+      balance -= principal;
+      rows.push(`<tr><td>${i}</td><td>${formatNumber(monthly)}</td><td>${formatNumber(principal)}</td><td>${formatNumber(interest)}</td><td>${formatNumber(Math.max(0, balance))}</td></tr>`);
+    }
+    document.querySelector(`.schedule-body[data-bank="${bank}"]`).innerHTML = rows.join('');
+
+    return { monthly, totalCost, rate };
+  }
+
+  function calculateAll() {
+    const shared = getSharedInputs();
+    document.getElementById('down-amount').textContent = formatNumber(shared.downAmount);
+    document.getElementById('loan-amount').textContent = formatNumber(shared.loanAmount);
+
+    const a = calculateBank('a', shared);
+    if (compareMode) {
+      const b = calculateBank('b', shared);
+      updateWinnerBanner(a, b);
+    } else {
+      document.getElementById('winner-banner').classList.remove('show');
+    }
+  }
+
+  function updateWinnerBanner(a, b) {
+    const banner = document.getElementById('winner-banner');
+    const nameA = document.querySelector('.bank-name-input[data-bank="a"]').value || 'ธนาคาร A';
+    const nameB = document.querySelector('.bank-name-input[data-bank="b"]').value || 'ธนาคาร B';
+
+    if (Math.abs(a.totalCost - b.totalCost) < 1) {
+      banner.innerHTML = `<div class="title">⚖️ ทั้งสองธนาคารยอดรวมเท่ากัน</div>`;
+      banner.style.background = 'var(--accent-yellow)';
+    } else {
+      const aWins = a.totalCost < b.totalCost;
+      const winnerName = aWins ? nameA : nameB;
+      const loserName = aWins ? nameB : nameA;
+      const savings = Math.abs(a.totalCost - b.totalCost);
+      const monthlyDiff = Math.abs(a.monthly - b.monthly);
+      const winnerRate = aWins ? a.rate : b.rate;
+      const loserRate = aWins ? b.rate : a.rate;
+
+      banner.innerHTML = `
+        <div class="title">🏆 ${winnerName} (${winnerRate}%) คุ้มกว่า ${loserName} (${loserRate}%)</div>
+        <div class="detail">
+          ค่างวดถูกกว่าเดือนละ ~${formatNumber(monthlyDiff)} บาท
+          <span class="savings">ประหยัดรวมตลอดสัญญา ${formatNumber(savings)} บาท</span>
+        </div>
+      `;
+      banner.style.background = 'var(--accent-mint)';
+    }
+    banner.classList.add('show');
+  }
+
+  // ============= BANK SELECTION (KEY FIX) =============
+  function selectBank(bank, bankIndex) {
+    const bankData = bankRates[currentType][bankIndex];
+    if (!bankData) return;
+
+    // Update bank name and rate
+    const nameInput = document.querySelector(`.bank-name-input[data-bank="${bank}"]`);
+    const rateInput = document.querySelector(`.rate-input[data-bank="${bank}"]`);
+
+    nameInput.value = bankData.name;
+    rateInput.value = bankData.rate;
+
+    // Visual feedback - pulse the rate input so user sees it changed
+    pulseInput(rateInput);
+
+    // Track selection
+    selectedBanks[bank] = bankIndex;
+
+    // Update active chip styling
+    document.querySelectorAll(`.bank-chip[data-bank-target="${bank}"]`).forEach((chip, idx) => {
+      chip.classList.toggle('active', idx === bankIndex);
+    });
+
+    // Recalculate everything
+    calculateAll();
+  }
+
+  function renderBankChips() {
+    const banks = bankRates[currentType];
+    ['a', 'b'].forEach(bank => {
+      const el = document.querySelector(`.bank-chips[data-bank="${bank}"]`);
+      el.innerHTML = banks.map((b, idx) =>
+        `<button class="bank-chip ${selectedBanks[bank] === idx ? 'active' : ''}" data-bank-target="${bank}" data-bank-index="${idx}">
+          ${b.name} <span class="rate-tag">${b.rate}%</span>
+        </button>`
+      ).join('');
+
+      el.querySelectorAll('.bank-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const idx = parseInt(chip.dataset.bankIndex);
+          selectBank(bank, idx);
+        });
+      });
+
+      // Update note
+      document.querySelector(`.update-note[data-bank="${bank}"]`).textContent =
+        '💡 ดอกเบี้ยเป็นค่าอ้างอิง คุณสามารถแก้ไขในช่องข้างบนเป็นอัตราจริงที่ธนาคารเสนอได้';
+    });
+  }
+
+  function renderPricePresets() {
+    const cfg = config[currentType];
+    const el = document.getElementById('price-presets');
+    el.innerHTML = cfg.pricePresets.map(p =>
+      `<button class="preset" data-amount="${p.value}">${p.label}</button>`
+    ).join('');
+    el.querySelectorAll('.preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('price').value = btn.dataset.amount;
+        calculateAll();
+      });
+    });
+  }
+
+  function setType(type) {
+    currentType = type;
+    document.querySelectorAll('.type-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.type === type);
+    });
+    const cfg = config[type];
+    document.getElementById('price').value = cfg.defaultPrice;
+    document.getElementById('down-pct').value = cfg.defaultDown;
+    document.getElementById('years').value = cfg.defaultYears;
+    document.getElementById('years').max = cfg.maxYears;
+
+    // Auto-select default banks
+    selectedBanks.a = cfg.defaultBankA;
+    selectedBanks.b = cfg.defaultBankB;
+    const bankA = bankRates[type][cfg.defaultBankA];
+    const bankB = bankRates[type][cfg.defaultBankB];
+    document.querySelector('.bank-name-input[data-bank="a"]').value = bankA.name;
+    document.querySelector('.rate-input[data-bank="a"]').value = bankA.rate;
+    document.querySelector('.bank-name-input[data-bank="b"]').value = bankB.name;
+    document.querySelector('.rate-input[data-bank="b"]').value = bankB.rate;
+
+    renderPricePresets();
+    renderBankChips();
+    calculateAll();
+  }
+
+  function toggleCompareMode() {
+    compareMode = !compareMode;
+    const grid = document.getElementById('banks-grid');
+    const bankB = document.querySelector('.bank-card.bank-b');
+    const btn = document.getElementById('compare-toggle');
+
+    if (compareMode) {
+      grid.classList.add('compare-mode');
+      bankB.style.display = 'block';
+      btn.classList.add('active');
+      btn.innerHTML = '✕ ปิดโหมดเปรียบเทียบ';
+      bankB.classList.add('animate');
+      calculateAll();
+    } else {
+      grid.classList.remove('compare-mode');
+      bankB.style.display = 'none';
+      btn.classList.remove('active');
+      btn.innerHTML = '⚖️ เปรียบเทียบกับอีกธนาคาร';
+      document.getElementById('winner-banner').classList.remove('show');
+    }
+  }
+
+  // When user manually edits rate, deselect chip (because it's no longer "matching" the bank's listed rate)
+  function handleManualRateChange(bank) {
+    const rate = parseFloat(document.querySelector(`.rate-input[data-bank="${bank}"]`).value);
+    const idx = selectedBanks[bank];
+    if (idx !== null && bankRates[currentType][idx]) {
+      // If user changed rate to differ from the chip's rate, remove active state
+      if (Math.abs(rate - bankRates[currentType][idx].rate) > 0.001) {
+        selectedBanks[bank] = null;
+        document.querySelectorAll(`.bank-chip[data-bank-target="${bank}"]`).forEach(chip => {
+          chip.classList.remove('active');
+        });
+      }
+    }
+  }
+
+  // ============= SAVE/LOAD =============
+  function openSaveModal() {
+    document.getElementById('save-modal').classList.add('show');
+    const input = document.getElementById('save-name-input');
+    const defaultName = currentType === 'house' ? 'บ้าน' : 'รถ';
+    const date = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+    input.value = `${defaultName} - ${date}`;
+    setTimeout(() => input.focus(), 100);
+  }
+
+  function closeSaveModal() {
+    document.getElementById('save-modal').classList.remove('show');
+  }
+
+  function saveScenario() {
+    const name = document.getElementById('save-name-input').value.trim();
+    if (!name) {
+      showToast('กรุณาตั้งชื่อก่อนบันทึก');
+      return;
+    }
+    const shared = getSharedInputs();
+    const scenario = {
+      id: Date.now(),
+      name,
+      type: currentType,
+      compareMode,
+      timestamp: new Date().toLocaleString('th-TH'),
+      shared,
+      banks: {
+        a: {
+          bankName: document.querySelector('.bank-name-input[data-bank="a"]').value,
+          rate: parseFloat(document.querySelector('.rate-input[data-bank="a"]').value),
+          monthly: parseFloat(document.querySelector('.monthly[data-bank="a"]').textContent.replace(/,/g, ''))
+        },
+        b: {
+          bankName: document.querySelector('.bank-name-input[data-bank="b"]').value,
+          rate: parseFloat(document.querySelector('.rate-input[data-bank="b"]').value),
+          monthly: parseFloat(document.querySelector('.monthly[data-bank="b"]').textContent.replace(/,/g, ''))
+        }
+      }
+    };
+    savedScenarios.unshift(scenario);
+    updateSavedCount();
+    closeSaveModal();
+    showToast('✅ บันทึกเรียบร้อยแล้ว');
+  }
+
+  function deleteScenario(id) {
+    if (!confirm('ลบผลการคำนวณนี้?')) return;
+    savedScenarios = savedScenarios.filter(s => s.id !== id);
+    updateSavedCount();
+    renderSavedList();
+    showToast('🗑️ ลบเรียบร้อย');
+  }
+
+  function loadScenario(id) {
+    const s = savedScenarios.find(x => x.id === id);
+    if (!s) return;
+    currentType = s.type;
+    document.querySelectorAll('.type-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.type === s.type);
+    });
+    document.getElementById('years').max = config[s.type].maxYears;
+    document.getElementById('price').value = s.shared.price;
+    document.getElementById('down-pct').value = s.shared.downPct;
+    document.getElementById('years').value = s.shared.years;
+    document.querySelector('.bank-name-input[data-bank="a"]').value = s.banks.a.bankName;
+    document.querySelector('.rate-input[data-bank="a"]').value = s.banks.a.rate;
+    document.querySelector('.bank-name-input[data-bank="b"]').value = s.banks.b.bankName;
+    document.querySelector('.rate-input[data-bank="b"]').value = s.banks.b.rate;
+    selectedBanks = { a: null, b: null };
+    if (s.compareMode && !compareMode) toggleCompareMode();
+    if (!s.compareMode && compareMode) toggleCompareMode();
+    renderPricePresets();
+    renderBankChips();
+    calculateAll();
+    document.getElementById('saved-panel').classList.remove('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`📂 โหลด "${s.name}" แล้ว`);
+  }
+
+  function updateSavedCount() {
+    document.getElementById('saved-count').textContent = savedScenarios.length;
+  }
+
+  function renderSavedList() {
+    const container = document.getElementById('saved-list-container');
+    if (savedScenarios.length === 0) {
+      container.innerHTML = '<div class="empty-state">📭 ยังไม่มีผลการคำนวณที่บันทึกไว้<br><small>กด "บันทึกผลการคำนวณ" เพื่อเริ่ม</small></div>';
+      return;
+    }
+    container.innerHTML = '<div class="saved-list">' + savedScenarios.map(s => {
+      const typeIcon = s.type === 'house' ? '🏠' : '🚗';
+      let info = `
+        <div>${typeIcon} กู้ <strong>${formatNumber(s.shared.loanAmount)}</strong> บาท ${s.shared.years} ปี</div>
+        <div style="margin-top: 4px;">${s.banks.a.bankName} (${s.banks.a.rate}%): <strong>${formatNumber(s.banks.a.monthly)} ฿/เดือน</strong></div>
+      `;
+      if (s.compareMode) {
+        info += `<div>${s.banks.b.bankName} (${s.banks.b.rate}%): <strong>${formatNumber(s.banks.b.monthly)} ฿/เดือน</strong></div>`;
+      }
+      info += `<div style="margin-top: 6px; font-size: 11px;">📅 ${s.timestamp}</div>`;
+      return `
+        <div class="saved-item">
+          <div class="name">${s.name}</div>
+          <div class="info">${info}</div>
+          <div class="actions">
+            <button class="load-btn" data-id="${s.id}">📂 โหลด</button>
+            <button class="delete-btn" data-id="${s.id}">🗑️ ลบ</button>
+          </div>
+        </div>
+      `;
+    }).join('') + '</div>';
+    container.querySelectorAll('.load-btn').forEach(btn => {
+      btn.addEventListener('click', () => loadScenario(parseInt(btn.dataset.id)));
+    });
+    container.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => deleteScenario(parseInt(btn.dataset.id)));
+    });
+  }
+
+  // ============= EVENTS =============
+  document.body.addEventListener('input', (e) => {
+    if (e.target.matches('#price, #down-pct, #years')) {
+      calculateAll();
+    } else if (e.target.matches('.rate-input')) {
+      const bank = e.target.dataset.bank;
+      handleManualRateChange(bank);
+      calculateAll();
+    }
+  });
+
+  document.querySelectorAll('.type-btn').forEach(btn => {
+    btn.addEventListener('click', () => setType(btn.dataset.type));
+  });
+
+  document.getElementById('compare-toggle').addEventListener('click', toggleCompareMode);
+  document.getElementById('save-btn').addEventListener('click', openSaveModal);
+  document.getElementById('cancel-save').addEventListener('click', closeSaveModal);
+  document.getElementById('confirm-save').addEventListener('click', saveScenario);
+  document.getElementById('save-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'save-modal') closeSaveModal();
+  });
+  document.getElementById('save-name-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveScenario();
+  });
+  document.getElementById('view-saved-btn').addEventListener('click', () => {
+    renderSavedList();
+    document.getElementById('saved-panel').classList.add('show');
+    document.getElementById('saved-panel').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('close-saved').addEventListener('click', () => {
+    document.getElementById('saved-panel').classList.remove('show');
+  });
+
+  document.querySelectorAll('.toggle-table').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bank = btn.dataset.bank;
+      const sched = document.querySelector(`.schedule[data-bank="${bank}"]`);
+      sched.classList.toggle('show');
+      btn.textContent = sched.classList.contains('show')
+        ? '🙈 ซ่อนตารางผ่อนชำระ'
+        : '📊 ดูตารางผ่อนชำระ';
+      if (sched.classList.contains('show')) sched.classList.add('animate');
+    });
+  });
+
+  // Init
+  setType('house');
+  updateSavedCount();
+</script>
+</body>
+</html>
